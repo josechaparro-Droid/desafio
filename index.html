@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room Matemático: 6° Básico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Kalam:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --comic-blue: #2563eb;
+            --comic-red: #dc2626;
+            --comic-yellow: #facc15;
+        }
+        body { 
+            background-color: #0f172a; 
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+        .comic-font { font-family: 'Bangers', cursive; letter-spacing: 1px; }
+        .marker-font { font-family: 'Permanent Marker', cursive; }
+        .pista-font { font-family: 'Kalam', cursive; }
+
+        .comic-panel {
+            border: 4px solid black;
+            box-shadow: 8px 8px 0px 0px rgba(0,0,0,1);
+            background: white;
+        }
+        
+        .zap-btn {
+            transition: all 0.1s;
+            border: 3px solid black;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+        }
+        .zap-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px rgba(0,0,0,1);
+        }
+        .option-card {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-card:hover {
+            transform: scale(1.02) rotate(-1deg);
+            background-color: #f0f9ff;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        /* Ajuste para que las barras hereden altura del contenedor padre */
+        .bar-wrapper { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; flex: 1; }
+        .bar { width: 16px; border: 2px solid black; transition: height 1s ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full">
+        <!-- HEADER -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+            <div class="comic-panel bg-red-600 p-4 transform -rotate-1 w-full md:w-auto">
+                <h1 class="comic-font text-white text-3xl md:text-5xl text-center uppercase">¡Emergencia Matemática!</h1>
+            </div>
+            <div class="flex gap-4">
+                <div id="lives-container" class="comic-panel bg-white px-4 py-2 flex gap-2 items-center">
+                    <span class="text-red-500 text-2xl">❤️</span>
+                    <span id="lives-count" class="comic-font text-2xl">3</span>
+                </div>
+                <div class="comic-panel bg-yellow-400 px-4 py-2">
+                    <span id="timer" class="comic-font text-2xl">00:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR DEL JUEGO -->
+        <div id="game-container" class="comic-panel p-6 relative bg-white min-h-[500px] flex flex-col">
+            <!-- PROGRESO -->
+            <div class="flex items-center gap-4 mb-6">
+                <div class="flex-1 bg-gray-200 h-6 border-2 border-black overflow-hidden">
+                    <div id="progress" class="h-full bg-blue-500 transition-all duration-500 w-0"></div>
+                </div>
+                <span id="level-tag" class="comic-font text-xl text-blue-800 whitespace-nowrap">RETO 1/20</span>
+            </div>
+
+            <div id="question-content" class="flex-1">
+                <div id="question-area" class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 leading-tight">
+                    <!-- Pregunta -->
+                </div>
+
+                <!-- Gráfico Especial con Barras Corregidas -->
+                <div id="graph-container" class="hidden my-6 bg-blue-50 p-6 border-2 border-black">
+                     <div class="flex items-end justify-between h-40 w-full border-b-2 border-l-2 border-black relative px-2 pb-1">
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[10%]"></div><span class="text-[10px] font-bold mt-1">2</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[30%]"></div><span class="text-[10px] font-bold mt-1">3</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[50%]"></div><span class="text-[10px] font-bold mt-1">4</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[70%]"></div><span class="text-[10px] font-bold mt-1">5</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[90%]"></div><span class="text-[10px] font-bold mt-1">6</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-yellow-400 h-[100%]"></div><span class="text-[10px] font-bold mt-1">7</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[90%]"></div><span class="text-[10px] font-bold mt-1">8</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[70%]"></div><span class="text-[10px] font-bold mt-1">9</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[50%]"></div><span class="text-[10px] font-bold mt-1">10</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-blue-500 h-[25%]"></div><span class="text-[10px] font-bold mt-1">11</span></div>
+                        <div class="bar-wrapper"><div class="bar bg-red-400 h-[10%]"></div><span class="text-[10px] font-bold mt-1">12</span></div>
+                    </div>
+                    <p class="text-center text-xs mt-4 font-bold uppercase italic text-gray-600">Suma de los puntos de dos dados</p>
+                </div>
+
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <!-- Botones de opciones -->
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t-2 border-black pt-4">
+                <p class="marker-font text-lg text-gray-500 italic">"Derrota a los errores con lógica..."</p>
+                <div class="comic-font text-3xl">PUNTOS: <span id="score" class="text-blue-600">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY FEEDBACK -->
+    <div id="overlay" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+        <div id="feedback-card" class="comic-panel max-w-sm w-full p-8 text-center bg-white transform">
+            <h2 id="feedback-title" class="comic-font text-6xl mb-4">¡ZAS!</h2>
+            <div id="feedback-body" class="mb-6">
+                <p id="feedback-text" class="text-xl font-bold mb-4"></p>
+                <div id="pista-area" class="hidden bg-yellow-100 p-4 border-2 border-dashed border-yellow-600 rounded">
+                    <p class="text-sm font-bold text-yellow-800 uppercase mb-1">💡 Super-Pista:</p>
+                    <p id="pista-text" class="pista-font text-lg text-gray-700"></p>
+                </div>
+            </div>
+            <button onclick="handleNext()" id="btn-next" class="zap-btn w-full bg-blue-600 text-white comic-font text-3xl py-3 uppercase">Continuar</button>
+        </div>
+    </div>
+
+    <script>
+        const rawChallenges = [
+            { q: "¿Cuál es la razón entre 6 pimentones y el total de 10 verduras?", a: ["6 : 10", "10 : 6", "6 : 4", "4 : 10"], c: "6 : 10", h: "Recuerda: la razón sigue el orden mencionado (A es a B)." },
+            { q: "Si el 80% de 1.000 personas compra en ferias, esto significa:", a: ["80 de cada 100", "8 de cada 100", "80 de cada 1000", "8 de cada 1000"], c: "80 de cada 100", h: "Porcentaje (%) siempre significa 'por cada 100'." },
+            { q: "Expresa como número mixto: 2 figuras enteras y 3/5 de otra.", a: ["2 3/5", "2 3/2", "3 3/2", "3 3/5"], c: "2 3/5", h: "El número grande son los enteros y la fracción el resto." },
+            { q: "¡Ataque rápido! Resuelve: 0,25 • 10", a: ["2,5", "0,250", "25", "0,025"], c: "2,5", h: "Multiplicar por 10 mueve la coma un lugar a la derecha." },
+            { q: "Ahorraste 3/10 el mes uno y 4/10 el mes dos. ¿Cuánto tienes?", a: ["7/10", "7/100", "12/10", "12/100"], c: "7/10", h: "Si el denominador es igual, solo suma los numeradores." },
+            { q: "Había 3/8 L de jugo y se usaron 1/4 L (2/8 L). ¿Cuánto queda?", a: ["1/8", "2/4", "5/8", "4/12"], c: "1/8", h: "Resta: 3/8 menos 2/8..." },
+            { q: "Mario tenía 2 3/8 kg de harina y usó 5/8 kg. ¿Cuánto queda?", a: ["1 6/8", "1 2/8", "2", "3"], c: "1 6/8", h: "Pista: 2 3/8 es lo mismo que 1 11/8." },
+            { q: "Encuentra el valor de 'x' en: x – 4 = 12", a: ["16", "8", "48", "3"], c: "16", h: "¿Qué número si le quitas 4 te da 12?" },
+            { q: "Balanza: 'x' y 3 pesas de 1kg equilibran 11 pesas de 1kg. ¿x?", a: ["8", "14", "9", "4"], c: "8", h: "Resta las pesas que sobran en ambos lados." },
+            { q: "Si 4y = 8, entonces y es igual a:", a: ["2", "4", "12", "32"], c: "2", h: "¿4 veces qué número da 8?" },
+            { q: "3 cajas idénticas 'x' pesan lo mismo que 15 círculos. ¿Una x?", a: ["5", "18", "15", "3"], c: "5", h: "Divide 15 en 3 partes iguales." },
+            { q: "Área total de un cubo con aristas de 10 cm:", a: ["600 cm²", "120 cm²", "240 cm²", "140 cm²"], c: "600 cm²", h: "Un cubo tiene 6 caras. Cada cara mide 10x10=100." },
+            { q: "Fórmula para el área total de un paralelepípedo de 9x4x4:", a: ["4 • (9 • 4) + 2 • (4 • 4)", "9 • 4 • 4", "9 + 4 + 4", "9 • 2 + 2 • 4"], c: "4 • (9 • 4) + 2 • (4 • 4)", h: "El cuerpo tiene 4 caras laterales de 9x4 y 2 basales de 4x4." },
+            { q: "Volumen de un cubo de 3 cm de lado:", a: ["27", "36", "54", "72"], c: "27", h: "Volumen es Largo x Ancho x Alto (3 x 3 x 3)." },
+            { q: "Volumen de caja: 6 largo, 4 alto, 5 ancho.", a: ["120 cm³", "148 cm³", "74 cm³", "15 cm³"], c: "120 cm³", h: "Multiplica las tres dimensiones: 6 x 4 x 5." },
+            { q: "Si el área de UNA cara de un cubo es 16 cm², el área total es:", a: ["96 cm²", "256 cm²", "48 cm²", "22 cm²"], c: "96 cm²", h: "El cubo tiene 6 caras iguales. 16 x 6." },
+            { q: "Área paralelepípedo: 4 caras de 8x12 y 2 caras de 8x8.", a: ["512 cm²", "768 cm²", "224 cm²", "36 cm²"], c: "512 cm²", h: "(4 x 96) + (2 x 64) = ?" },
+            { q: "Si dos rectas se cruzan, ¿cómo se llaman los ángulos que suman 180°?", a: ["Suplementarios", "Opuestos", "Paralelos", "Iguales"], c: "Suplementarios", h: "Suplementarios = 180°, Complementarios = 90°." },
+            { q: "Ángulo suplementario: si uno mide 38°, el otro mide:", a: ["142°", "38°", "52°", "76°"], c: "142°", h: "Resta 180 - 38." },
+            { q: "¿Qué suma de dados es MENOS probable según el gráfico?", a: ["2 y 12", "7", "6", "11"], c: "2 y 12", h: "Busca las barras con la altura más pequeña en el eje X.", isGraph: true }
+        ];
+
+        // Mezclar preguntas aleatoriamente al inicio
+        let challenges = [...rawChallenges].sort(() => Math.random() - 0.5);
+
+        let currentLevel = 0;
+        let score = 0;
+        let lives = 3;
+        let startTime = Date.now();
+        let timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const diff = Math.floor((Date.now() - startTime) / 1000);
+                const m = Math.floor(diff / 60).toString().padStart(2, '0');
+                const s = (diff % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function loadLevel() {
+            const data = challenges[currentLevel];
+            document.getElementById('level-tag').innerText = `RETO ${currentLevel + 1}/${challenges.length}`;
+            document.getElementById('question-area').innerText = data.q;
+            document.getElementById('progress').style.width = `${(currentLevel / challenges.length) * 100}%`;
+            
+            const graph = document.getElementById('graph-container');
+            data.isGraph ? graph.classList.remove('hidden') : graph.classList.add('hidden');
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            // Mezclar opciones para que no siempre estén en el mismo lugar
+            [...data.a].sort(() => Math.random() - 0.5).forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = "option-card comic-panel p-4 text-xl font-bold text-center bg-blue-50 border-2 border-black hover:bg-yellow-100";
+                btn.innerText = opt;
+                btn.onclick = () => checkResponse(opt);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkResponse(val) {
+            const data = challenges[currentLevel];
+            const isCorrect = val === data.c;
+            const overlay = document.getElementById('overlay');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+            const pistaArea = document.getElementById('pista-area');
+            const btnNext = document.getElementById('btn-next');
+
+            if(isCorrect) {
+                score += 100;
+                title.innerText = "¡ZAS!";
+                title.className = "comic-font text-6xl text-yellow-500 mb-2";
+                text.innerText = "¡Cálculo perfecto! El enemigo retrocede.";
+                pistaArea.classList.add('hidden');
+                btnNext.innerText = "Siguiente Desafío";
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            } else {
+                lives--;
+                updateLives();
+                title.innerText = "¡OUCH!";
+                title.className = "comic-font text-6xl text-red-600 mb-2";
+                text.innerText = "¡Impacto detectado!";
+                document.getElementById('pista-text').innerText = data.h;
+                pistaArea.classList.remove('hidden');
+                btnNext.innerText = "Reintentar";
+                document.getElementById('game-container').classList.add('shake');
+                setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 400);
+            }
+
+            document.getElementById('score').innerText = score;
+            overlay.classList.remove('hidden');
+
+            if (lives <= 0) {
+                gameOver();
+            }
+        }
+
+        function updateLives() {
+            document.getElementById('lives-count').innerText = lives;
+            if (lives === 1) document.getElementById('lives-container').classList.add('bg-red-100', 'animate-pulse');
+        }
+
+        function handleNext() {
+            document.getElementById('overlay').classList.add('hidden');
+            const feedbackTitle = document.getElementById('feedback-title').innerText;
+
+            if(feedbackTitle === "¡ZAS!") {
+                currentLevel++;
+                if(currentLevel < challenges.length) loadLevel();
+                else finishGame();
+            }
+        }
+
+        function gameOver() {
+            clearInterval(timerInterval);
+            document.getElementById('game-container').innerHTML = `
+                <div class="text-center py-12 bg-black text-white comic-panel transform rotate-1">
+                    <h2 class="comic-font text-7xl mb-4 text-red-500">MISION FALLIDA</h2>
+                    <p class="marker-font text-2xl mb-8">Te has quedado sin energía... ¡pero puedes volver a intentarlo!</p>
+                    <button onclick="location.reload()" class="zap-btn bg-white text-black px-12 py-4 comic-font text-4xl uppercase">REINTENTAR</button>
+                </div>
+            `;
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+            const time = document.getElementById('timer').innerText;
+            document.getElementById('progress').style.width = "100%";
+            document.getElementById('game-container').innerHTML = `
+                <div class="text-center py-12 bg-blue-900 text-white comic-panel transform rotate-1">
+                    <h2 class="comic-font text-7xl mb-4 text-yellow-400">¡MISIÓN CUMPLIDA!</h2>
+                    <p class="marker-font text-3xl mb-8">Has salvado la ciudad en ${time}.</p>
+                    <p class="text-xl mb-8">Puntaje Final: ${score} puntos | Vidas: ${lives}</p>
+                    <button onclick="location.reload()" class="zap-btn bg-red-600 px-12 py-4 comic-font text-4xl uppercase">REINICIAR</button>
+                </div>
+            `;
+            confetti({ particleCount: 200, spread: 160 });
+        }
+
+        startTimer();
+        loadLevel();
+    </script>
+</body>
+</html>
